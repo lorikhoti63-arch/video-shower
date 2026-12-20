@@ -37,11 +37,21 @@
   <video id="player" controls playsinline webkit-playsinline preload="auto"></video>
   <script>
     const player = document.getElementById("player");
-    const rawUrl = new URLSearchParams(window.location.search).get("video");
+    const params = new URLSearchParams(window.location.search);
+    const shortId = params.get("v");
+    const legacyUrl = params.get("video");
+
     try {
-      const videoUrl = new URL(rawUrl);
-      if (videoUrl.protocol !== "https:" || videoUrl.hostname !== "res.cloudinary.com") {
-        throw new Error("Invalid video URL");
+      let videoUrl;
+      if (shortId && /^v[0-9]+$/.test(shortId)) {
+        videoUrl = new URL("https://res.cloudinary.com/iiy3te9c/video/upload/" + shortId + ".mp4");
+      } else if (legacyUrl) {
+        videoUrl = new URL(legacyUrl);
+        if (videoUrl.protocol !== "https:" || videoUrl.hostname !== "res.cloudinary.com") {
+          throw new Error("Invalid video URL");
+        }
+      } else {
+        throw new Error("Missing video");
       }
       player.src = videoUrl.href;
     } catch {
